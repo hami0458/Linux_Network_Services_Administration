@@ -1,0 +1,80 @@
+#!/usr/bin/bash
+
+
+# Program Header
+echo "************************"
+echo "Program name:  iptables_rules.sh"
+echo "************************"
+echo ""
+
+echo "Program purpose:  Establish iptables firewall rules"
+echo "---------------------------------------------------"
+echo "Author: Connor Hamilton"
+echo "---------------------------------------------------"
+echo "Student number: 041200159"
+echo "---------------------------------------------------"
+echo "Todays date: $(date)"
+echo "---------------------------------------------------"
+
+echo ""
+
+# constant variables 
+server_net=172.16.30.0/24
+client_net=172.16.31.0/24
+port=49999
+
+# Check if services active/inactive
+echo "CHECKING FIREWALLD.SERVICE STATUS...."
+echo "==================================================="
+
+if systemctl is-active --quiet firewalld; then
+	systemctl stop firewalld
+	echo "firewalld service inactive..."
+else
+	echo "firewalld service inactive...."
+
+fi
+echo "==================================================="
+
+echo ""
+echo "CHECKING IPTABLES.SERVICE STATUS...."
+echo "==================================================="
+
+if systemctl is-active --quiet iptables; then
+	echo "iptables service active...."
+else
+	systemctl start iptables
+	echo "iptables service started...."
+fi
+echo "==================================================="
+
+# Flush any pre-existing iptables rules and verify empty tables
+echo ""
+
+echo "FLUSHING ANY PRE-EXISTING IPTABLES RULES AND VERIFYING EMPTY TABLES"
+echo "==================================================="
+sudo iptables -F
+echo "iptables flushed.  Verifying empty tables...."
+echo "==================================================="
+sudo iptables -L -n -v --line-number
+echo "==================================================="
+echo ""
+
+
+# Establish necessary iptables rules
+echo "Establishing necessary iptables rules...."
+echo "==================================================="
+sudo iptables -I INPUT -s $client_net -p tcp --dport $port -j ACCEPT
+sudo iptables -I INPUT -s $server_net -p tcp --dport $port -j REJECT
+
+# Verify rules are established 
+echo "VERIFY IPTABLES RULES ESTABLISHED"
+echo "==================================================="
+sudo iptables -L -n -v --line-number
+echo "==================================================="
+echo ""
+
+# END OF SCRIPT
+echo "********************************"
+echo "END OF SCRIPT"
+echo "********************************"
