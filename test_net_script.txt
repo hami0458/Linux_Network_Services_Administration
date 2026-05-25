@@ -1,0 +1,125 @@
+#!/usr/bin/bash
+echo "*******************"
+echo "Program: testnet.sh"
+echo "*******************"
+echo "Purpose: Verify basic net connectivity configurations."
+echo "======================================="
+echo "Today's date:" $(date)
+echo "======================================="
+echo "Author: Connor Hamilton"
+echo "======================================="
+echo "Student Number: 041200159"
+echo "======================================="
+
+# Checking service status
+echo ""
+echo "======================================="
+echo "VERIFY SERVICE STATUS"
+echo "======================================="
+# echo ""
+echo "Checking Network Manager Status...."
+
+
+
+if systemctl is-active --quiet NetworkManager; then
+	echo "NetworkManager is active"
+else
+	echo "NetworkManager is not active"
+fi
+
+# Checking Firewall status
+echo "---------------------------------------"
+echo "Checking firewall status...."
+
+if systemctl is-active --quiet firewalld; then
+	echo "Firewall is enabled"
+else
+	echo "Firewall is disabled"
+fi
+
+# Checking ip tables status
+echo "----------------------------------------"
+echo "Checking IP Table status...."
+if systemctl is-active --quiet iptables; then
+	echo "IP Tables are active"
+else
+	echo "IP Tables are inactive"
+fi
+
+# Checking SELinux status
+echo "----------------------------------------"
+echo "Checking SELinux Status...."
+
+if [ "$(getenforce)" = "Disabled" ]; then
+	echo "SELinux is disabled"
+else
+	echo "SELinux is enabled"
+fi
+
+
+# Display Network Configurations
+
+echo ""
+echo "========================================"
+echo "Displaying Network Configurations"
+echo "========================================"
+echo ""
+
+# Display configured network adapters
+echo "Current configured network interfaces...."
+echo "----------------------------------------"
+
+ip addr show | grep ens
+
+echo ""
+
+# Display configured name servers
+echo "----------------------------------------"
+echo "Listing current configured DNS servers...."
+cat /etc/resolv.conf
+echo "----------------------------------------"
+echo ""
+
+# Display hostname resolution order
+echo "Displaying hostname resolution order...."
+cat /etc/nsswitch.conf | grep hosts
+echo "----------------------------------------"
+echo ""
+
+# Display static hostnames and name servers
+echo "Displaying contents of /etc/hosts...."
+cat /etc/hosts
+echo "---------------------------------------"
+echo ""
+
+# Verify current default gateway
+echo "Displaying current default gateway...."
+ip route | grep default
+echo "--------------------------------------"
+echo ""
+
+ 
+echo "========================================="
+echo "Checking Connectivity...."
+echo "========================================="
+echo ""
+
+# Verifying internal connections
+echo "Checking internal connectivity...."
+echo "-----------------------------------------"
+ping -c 3 hami0458-CLT.example28.lab
+echo "-----------------------------------------"
+echo ""
+
+# Verifying external connections
+
+echo "Checking connectivity to default gateway...."
+echo "------------------------------------------"
+ping -c 3 192.168.126.2
+echo "-----------------------------------------"
+
+echo ""
+# END OF SCRIPT
+echo "========================================="
+echo "NETWORK SUMMARY COMPLETE"
+echo "========================================="
